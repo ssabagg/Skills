@@ -2,7 +2,7 @@
 
 Los skills vienen de dos lugares, y cada uno se actualiza distinto:
 
-```
+``` d
 Repos originales (benjitaylor, cursor, ...)
         │
         │  actualizar.cmd        ← trae lo nuevo de los AUTORES
