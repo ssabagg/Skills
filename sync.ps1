@@ -1,16 +1,16 @@
 # sync.ps1 - conecta tus skills a Claude, Codex y Copilot.
 #
-#   sync.cmd        Enlaza lo que ya esta en el repo (skills\ y externos\). No baja nada
+#   sync.cmd        Enlaza lo que ya esta en el repo (skills\ y skills_external\). No baja nada
 #                   salvo un skill nuevo de skills.json que todavia no este copiado.
 #   actualizar.cmd  Baja la ultima version de cada repo de skills.json, la copia en
-#                   externos\ y enlaza. Despues haz commit y push para compartirlo.
+#                   skills_external\ y enlaza. Despues haz commit y push para compartirlo.
 param([switch]$Actualizar)
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path $PSScriptRoot).Path
 $cfg = Get-Content (Join-Path $root 'skills.json') -Raw | ConvertFrom-Json
-$vendor = Join-Path $root 'externos'    # copias guardadas en el repo (se suben a GitHub)
-$cache = Join-Path $root '.externos'    # clones de trabajo (no se suben)
+$vendor = Join-Path $root 'skills_external'    # copias guardadas en el repo (se suben a GitHub)
+$cache = Join-Path $root '.skills_external_cache'    # clones de trabajo (no se suben)
 
 $agents = [ordered]@{}
 foreach ($prop in $cfg.agents.PSObject.Properties) { $agents[$prop.Name] = $prop.Value -replace '^~', $HOME }
@@ -39,7 +39,7 @@ if (Test-Path $own) {
   Get-ChildItem $own -Directory | ForEach-Object { Add-Wanted $_.Name $_.FullName $allAgents }
 }
 
-# 2. Skills de otros repos: copias guardadas en externos\<autor-repo>\.
+# 2. Skills de otros repos: copias guardadas en skills_external\<autor-repo>\.
 foreach ($ext in $cfg.externos) {
   $parts = ($ext.repo -replace '\.git$', '').TrimEnd('/') -split '/'
   $repoName = "$($parts[-2])-$($parts[-1])"

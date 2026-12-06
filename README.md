@@ -6,11 +6,11 @@ Claude Code, Codex y GitHub Copilot.
 ## Qué hay aquí
 
 - `skills/`: mis propios skills (una carpeta con `SKILL.md` cada uno).
-- `externos/`: copias de skills de otros repos, una carpeta por repo, con su licencia y un `ORIGEN.md`
+- `skills_external/`: copias de skills de otros repos, una carpeta por repo, con su licencia y un `ORIGEN.md`
   que dice de dónde y de qué commit salieron. No los edito a mano: `actualizar.cmd` los sobrescribe.
 - `skills.json`: qué skills de otros repos quiero y en qué herramientas, más los plugins de Claude.
 - `sync.cmd`: conecta todo (enlaces en `~/.claude/skills`, `~/.codex/skills` y `~/.copilot/skills`).
-- `actualizar.cmd`: baja la última versión de los repos de `skills.json` y la copia en `externos/`.
+- `actualizar.cmd`: baja la última versión de los repos de `skills.json` y la copia en `skills_external/`.
 
 ## Uso
 
