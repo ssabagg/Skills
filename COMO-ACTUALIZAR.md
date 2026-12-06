@@ -88,9 +88,19 @@ Ejemplo de entrada:
 {
   "repo": "https://github.com/autor/repo",
   "path": "carpeta/de/los/skills",
-  "skills": ["skill-1", "skill-2"]
+  "skills": ["skill-1", "categoria/*"],
+  "exclude": ["categoria/skill-que-no-quiero"],
+  "agents": ["codex", "copilot"],
+  "npm": true
 }
 ```
+
+- `skills`: nombres de skills, `"carpeta/*"` para todos los de una subcarpeta, o `"*"` para todos.
+- `path`: opcional, si los skills no están en la raíz del repo.
+- `exclude`: opcional; los que no quiero aunque entren en `skills`. `agregar.cmd` pone aquí los que
+  chocan con un nombre que ya tengo.
+- `agents`: opcional; sin él, va a Claude, Codex y Copilot.
+- `npm`: opcional; corre `npm install` en el skill la primera vez en cada compu.
 
 ## Plugins de Claude (pstack)
 
