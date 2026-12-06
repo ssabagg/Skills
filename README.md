@@ -9,8 +9,13 @@ Claude Code, Codex y GitHub Copilot.
 - `skills_external/`: copias de skills de otros repos, una carpeta por repo, con su licencia y un `ORIGEN.md`
   que dice de dónde y de qué commit salieron. No los edito a mano: `actualizar.cmd` los sobrescribe.
 - `skills.json`: qué skills de otros repos quiero y en qué herramientas, más los plugins de Claude.
+- `agregar.cmd`: pegas el link de GitHub de un repo o skill y lo agrega.
+- `quitar.cmd`: quita los skills de un repo.
 - `sync.cmd`: conecta todo (enlaces en `~/.claude/skills`, `~/.codex/skills` y `~/.copilot/skills`).
 - `actualizar.cmd`: baja la última versión de los repos de `skills.json` y la copia en `skills_external/`.
+- `scripts/`: el código de los `.cmd` de arriba.
+
+Paso a paso con GitHub Desktop: [COMO-ACTUALIZAR.md](COMO-ACTUALIZAR.md).
 
 ## Uso
 
@@ -19,8 +24,8 @@ Claude Code, Codex y GitHub Copilot.
 | Instalar en una compu nueva | `git clone https://github.com/ssabagg/Skills D:\Github\Skills` y luego `sync.cmd` |
 | Traer los cambios que hice en otra compu | `git pull` y luego `sync.cmd` |
 | Actualizar los skills de otros | `actualizar.cmd`, luego commit y push |
-| Agregar skills de otro repo | Los agrego en `externos` de `skills.json`, `sync.cmd`, commit y push |
-| Quitar un skill de otro repo | Lo borro de `skills.json`, `actualizar.cmd`, commit y push |
+| Agregar skills de otro repo | `agregar.cmd`, pego el link, commit y push |
+| Quitar los skills de un repo | `quitar.cmd`, elijo el número, commit y push |
 | Agregar uno mío | Creo `skills/<nombre>/SKILL.md`, `sync.cmd`, commit y push |
 
 ### Formato de `externos` en `skills.json`

@@ -48,16 +48,41 @@ O desde GitHub Desktop: *File → Clone repository → ssabagg/Skills* en `D:\Gi
 
 ## Agregar o quitar skills
 
-| Quiero… | Hago… |
+### Agregar skills de otro repo: `agregar.cmd`
+
+1. Copio el link de GitHub (del navegador, tal cual).
+2. Doble clic en **`agregar.cmd`** → pego el link → Enter.
+3. Me muestra los skills que encontró y pregunta *¿Agregar todos? [S/n]*.
+   Enter = todos; `n` = escribo solo los que quiero, separados por coma.
+4. Commit y Push en GitHub Desktop.
+
+Sirve cualquier link de este tipo:
+
+| Link | Qué agrega |
 |---|---|
-| Agregar skills de otro repo | Lo agrego en `externos` de `skills.json` → `sync.cmd` → Commit y Push |
-| Quitar un skill de otro repo | Lo borro de `skills.json` → `actualizar.cmd` → Commit y Push |
-| Agregar uno mío | Creo `skills\<nombre>\SKILL.md` → `sync.cmd` → Commit y Push |
+| `https://github.com/autor/repo` | Busca solo dónde están los skills |
+| `https://github.com/autor/repo/tree/main/carpeta/skills` | Los skills de esa carpeta |
+| `https://github.com/autor/repo/tree/main/skills/un-skill` | Solo ese skill |
+| `autor/repo` | Igual que el primero |
 
-En `skills.json`, `"skills": ["*"]` toma **todos** los skills del repo: si el autor agrega uno nuevo,
-`actualizar.cmd` lo trae solo. Si los pongo por nombre, solo se actualizan esos.
+Si después pego el link de otro skill del mismo repo, lo suma a los que ya tenía.
 
-Ejemplo de entrada nueva:
+### Quitar: `quitar.cmd`
+
+Doble clic → me muestra la lista numerada → escribo el número → Commit y Push.
+Borra la copia y los enlaces de ese repo.
+
+### Agregar uno mío
+
+Creo `skills\<nombre>\SKILL.md` → `sync.cmd` → Commit y Push.
+
+### A mano (opcional)
+
+Todo queda guardado en `skills.json`, y también se puede editar directo. `"skills": ["*"]` toma
+**todos** los skills de esa carpeta: si el autor agrega uno nuevo, `actualizar.cmd` lo trae solo.
+Si los pongo por nombre, solo se actualizan esos.
+
+Ejemplo de entrada:
 
 ```json
 {

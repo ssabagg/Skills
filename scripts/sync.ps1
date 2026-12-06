@@ -7,7 +7,8 @@
 param([switch]$Actualizar)
 
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path $PSScriptRoot).Path
+trap { Write-Host ""; Write-Host "Error: $($_.Exception.Message)" -ForegroundColor Red; exit 1 }
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $cfg = Get-Content (Join-Path $root 'skills.json') -Raw | ConvertFrom-Json
 $vendor = Join-Path $root 'skills_external'    # copias guardadas en el repo (se suben a GitHub)
 $cache = Join-Path $root '.skills_external_cache'    # clones de trabajo (no se suben)
