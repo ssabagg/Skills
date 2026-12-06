@@ -20,6 +20,12 @@
       "repo": "https://github.com/emilkowalski/skill",
       "path": "skills",
       "skills": ["*"]
+    },
+    {
+      "repo": "https://github.com/mattpocock/skills",
+      "path": "skills",
+      "skills": ["engineering/*", "productivity/*"],
+      "exclude": ["engineering/prototype", "engineering/tdd", "productivity/teach"]
     }
   ],
   "plugins": [

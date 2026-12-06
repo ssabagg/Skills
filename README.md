@@ -40,7 +40,9 @@ Paso a paso con GitHub Desktop: [COMO-ACTUALIZAR.md](COMO-ACTUALIZAR.md).
 }
 ```
 
-- `skills`: nombres de las carpetas que quiero, o `["*"]` para todas.
+- `skills`: nombres de los skills que quiero, `"carpeta/*"` para todos los de una subcarpeta, o `"*"` para todos.
+- `exclude`: opcional; skills que no quiero aunque entren en `skills` (`agregar.cmd` pone aquí los que
+  chocan con un nombre que ya tengo).
 - `path`: opcional, si los skills no están en la raíz del repo.
 - `agents`: opcional; sin él, va a todas las herramientas.
 - `npm`: opcional; corre `npm install` en el skill la primera vez en cada compu.
@@ -51,3 +53,5 @@ Paso a paso con GitHub Desktop: [COMO-ACTUALIZAR.md](COMO-ACTUALIZAR.md).
 |---|---|---|---|
 | stageshow | github.com/benjitaylor/skills | MIT | Claude, Codex, Copilot |
 | todos los de pstack | github.com/cursor/plugins (`pstack/skills`) | MIT | Codex y Copilot (en Claude va como plugin `pstack@cursor-plugins`) |
+| todos los de Emil Kowalski | github.com/emilkowalski/skill | MIT | Claude, Codex, Copilot |
+| engineering y productivity de Matt Pocock (menos `prototype`, `tdd`, `teach`) | github.com/mattpocock/skills | MIT | Claude, Codex, Copilot |

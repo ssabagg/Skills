@@ -44,3 +44,35 @@ function Get-SkillDirs($dir) {
   if (-not (Test-Path $dir)) { return @() }
   @(Get-ChildItem $dir -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object { $_.Name })
 }
+
+# Todos los skills bajo $base, tambien en subcarpetas (ej. "engineering/tdd").
+# No entra dentro de un skill ni en .git o node_modules.
+function Find-Skills($base, $rel = '') {
+  $here = if ($rel) { Join-Path $base $rel } else { $base }
+  if (-not (Test-Path $here)) { return @() }
+  $found = @()
+  foreach ($d in Get-ChildItem $here -Directory -Force) {
+    if ($d.Name -in '.git', 'node_modules') { continue }
+    $r = if ($rel) { "$rel/$($d.Name)" } else { $d.Name }
+    if (Test-Path (Join-Path $d.FullName 'SKILL.md')) { $found += $r } else { $found += @(Find-Skills $base $r) }
+  }
+  return $found
+}
+
+function Get-Leaf($rel) { ($rel -split '/')[-1] }
+
+# Coincide un skill (ruta relativa) con un patron de skills.json:
+# "*" = todos, "carpeta/*" = todos los de esa carpeta, o el nombre / ruta del skill.
+function Test-SkillPattern($rel, $pattern) {
+  if ($pattern -eq '*') { return $true }
+  if ($pattern.EndsWith('/*')) { return $rel.StartsWith($pattern.Substring(0, $pattern.Length - 1)) }
+  return ($rel -eq $pattern -or (Get-Leaf $rel) -eq $pattern)
+}
+
+function Select-Skills($available, $patterns, $exclude) {
+  @($available | Where-Object { $_ } | Where-Object {
+      $r = $_
+      @($patterns | Where-Object { $_ -and (Test-SkillPattern $r $_) }).Count -gt 0 -and
+      @($exclude | Where-Object { $_ -and (Test-SkillPattern $r $_) }).Count -eq 0
+    })
+}

@@ -30,9 +30,7 @@ function Get-LinkTarget($path) {
   return $null
 }
 
-function Get-SkillDirs($dir) {
-  Get-ChildItem $dir -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object { $_.Name }
-}
+. (Join-Path $PSScriptRoot 'config.ps1')
 
 # 1. Skills propios: todo lo que este en skills\ va a todas las herramientas.
 $own = Join-Path $root 'skills'
@@ -45,9 +43,14 @@ foreach ($ext in $cfg.externos) {
   $parts = ($ext.repo -replace '\.git$', '').TrimEnd('/') -split '/'
   $repoName = "$($parts[-2])-$($parts[-1])"
   $dest = Join-Path $vendor $repoName
-  $names = @($ext.skills)
-  $all = $names -contains '*'
-  $missing = -not (Test-Path $dest) -or (-not $all -and @($names | Where-Object { -not (Test-Path (Join-Path $dest $_)) }).Count -gt 0)
+  $patterns = @($ext.skills)
+  $exclude = @($ext.exclude)
+  # Que skills ya estan copiados, y si falta alguno de la lista.
+  $names = Select-Skills (Find-Skills $dest) $patterns $exclude
+  $missing = -not (Test-Path $dest)
+  foreach ($p in $patterns) {
+    if (@($names | Where-Object { Test-SkillPattern $_ $p }).Count -eq 0) { $missing = $true }
+  }
 
   if ($Actualizar -or $missing) {
     $dir = Join-Path $cache $repoName
@@ -57,22 +60,33 @@ foreach ($ext in $cfg.externos) {
     } else {
       Write-Host "Bajando cambios de $repoName"
       git -C $dir pull --ff-only -q
+      if ($LASTEXITCODE -ne 0) {
+        # El clon de trabajo se dano o el autor reescribio la historia: se baja de nuevo.
+        Write-Host "Volviendo a bajar $repoName"
+        Remove-Item $dir -Recurse -Force
+        git clone --depth 1 -q $ext.repo $dir
+      }
     }
     if ($LASTEXITCODE -ne 0) { throw "git fallo con $($ext.repo)" }
 
     $base = if ($ext.path) { Join-Path $dir $ext.path } else { $dir }
-    if ($all) { $names = @(Get-SkillDirs $base) }
-    if ($names.Count -eq 0) { throw "No encontre skills en $base" }
+    $names = Select-Skills (Find-Skills $base) $patterns $exclude
+    if ($names.Count -eq 0) { throw "No encontre skills de la lista en $($ext.repo)" }
 
     New-Item -ItemType Directory -Force $dest | Out-Null
     foreach ($s in $names) {
       robocopy (Join-Path $base $s) (Join-Path $dest $s) /MIR /XD node_modules /NFL /NDL /NJH /NJS /NP | Out-Null
       if ($LASTEXITCODE -ge 8) { throw "No se pudo copiar $s" }
     }
-    Get-ChildItem $dest -Directory | Where-Object { $names -notcontains $_.Name } | ForEach-Object {
-      Write-Host "Ya no esta en la lista, lo borro: $($_.Name)"
-      Remove-Item $_.FullName -Recurse -Force
+    foreach ($old in (Find-Skills $dest)) {
+      if ($names -notcontains $old) {
+        Write-Host "Ya no esta en la lista, lo borro: $old"
+        Remove-Item (Join-Path $dest $old) -Recurse -Force
+      }
     }
+    # Borrar carpetas de categoria que quedaron vacias.
+    Get-ChildItem $dest -Directory -Recurse | Sort-Object { $_.FullName.Length } -Descending |
+      Where-Object { -not (Get-ChildItem $_.FullName -Force) } | Remove-Item -Force
 
     $licenses = @(Get-ChildItem $dir -File -Filter 'LICENSE*')
     if ($ext.path) { $licenses += @(Get-ChildItem (Split-Path $base) -File -Filter 'LICENSE*') }
@@ -83,14 +97,12 @@ foreach ($ext in $cfg.externos) {
       "Commit $commit, actualizado el $date con actualizar.cmd.", "",
       "No edites estos archivos: actualizar.cmd los sobrescribe.") |
       Set-Content (Join-Path $dest 'ORIGEN.md') -Encoding utf8
-  } elseif ($all) {
-    $names = @(Get-SkillDirs $dest)
   }
 
   $agentList = if ($ext.agents) { $ext.agents } else { $allAgents }
   foreach ($s in $names) {
     $src = Join-Path $dest $s
-    Add-Wanted $s $src $agentList
+    Add-Wanted (Get-Leaf $s) $src $agentList
     if ($ext.npm -and -not (Test-Path (Join-Path $src 'node_modules'))) {
       Write-Host "Instalando dependencias de $s"
       Push-Location $src
