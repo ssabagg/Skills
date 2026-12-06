@@ -1,0 +1,27 @@
+{
+  "agents": {
+    "claude": "~/.claude/skills",
+    "codex": "~/.codex/skills",
+    "copilot": "~/.copilot/skills"
+  },
+  "externos": [
+    {
+      "repo": "https://github.com/benjitaylor/skills",
+      "skills": ["stageshow"],
+      "npm": true
+    },
+    {
+      "repo": "https://github.com/cursor/plugins",
+      "path": "pstack/skills",
+      "skills": ["*"],
+      "agents": ["codex", "copilot"]
+    }
+  ],
+  "plugins": [
+    {
+      "marketplace": "cursor/plugins",
+      "marketplaceName": "cursor-plugins",
+      "plugin": "pstack@cursor-plugins"
+    }
+  ]
+}
